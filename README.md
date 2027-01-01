@@ -1,25 +1,40 @@
-# BattleShip
+# Battleship Game
 
-A simulator of a single-player Battleship game, written in Java. After the ships are placed on the board, the computer calls random coordinates, and each one is registered as a hit or a miss. The simulation ends once all the ships are sunk.
+A Battleship game with a web interface, where you place your ships and play against the computer. **It is under development:** for now, it only runs the console simulation it started from.
 
-The main purpose of this program is to illustrate object-oriented concepts. It started as the answer to a question on Stack Overflow from someone learning Java.
+This project grew out of [battleship-simulator](https://github.com/prof-fontanez/battleship-simulator), a one-player simulation that illustrates object-oriented Java.
+
+## Plan
+
+- [x] Rules of the game in Java, with tests
+- [ ] Game controller for two sides, each with its own board
+- [ ] Java web backend
+- [ ] React interface to place ships and call shots, showing your board and your opponent's as you know it
+- [ ] Two human players
+
+## Project layout
+
+- `server`: the Java code, built with Maven
+- `client`: the React interface (not created yet)
 
 ## Running it
 
-You need JDK 21 or later. There is nothing else to install.
+You need JDK 21 or later and Maven.
 
-**From an IDE:** open the project and run `Main`.
+**From an IDE:** open `server/pom.xml` as a project and run `Main`.
 
-**From a terminal,** in the project's folder:
+**From a terminal,** in the `server` folder:
 
 ```
-javac -d out src/board/*.java
-java -cp out board.Main
+mvn test
+java -cp target/classes board.Main
 ```
 
-## What you will see
+`mvn test` compiles the code and runs the tests. The second command plays the simulation.
 
-The game first shows the board with the ships on it, then announces every shot. After a hit, it shows the board again:
+## What the simulation shows
+
+The simulation first shows the board with the ships on it, then announces every shot. After a hit, it shows the board again:
 
 ```
 coordinates G8 is a miss.
@@ -51,7 +66,7 @@ Rows are lettered A to J from top to bottom, and columns are numbered 1 to 10 fr
 | `4` | Cruiser (3 squares) |
 | `5` | Destroyer (2 squares) |
 
-When a ship sinks, the game also says which one it was, such as `You sank their carrier`.
+When a ship sinks, the simulation also says which one it was, such as `You sank their carrier`.
 
 ## How the code is organized
 
@@ -75,16 +90,3 @@ They share a few small types:
 | `Orientation` | Vertical or horizontal |
 | `LetterCoord` | The letter shown for each row |
 | `ShotResult` | What happened with a shot: miss, hit, sunk or already called |
-
-## Concepts it illustrates
-
-- **Separation of concerns:** `Board` never prints, and `ConsoleView` knows nothing about the rules. Either one can change without touching the other.
-- **Immutability:** `Coordinates`, `GamePiece` and the shot results are records, so they can't change once created. That also makes `Coordinates` safe to use as a key in a map.
-- **Encapsulation:** the ships and the shots are private to `Board`. Other classes can only use its methods, so they can't leave it in an invalid state. For example, a ship that doesn't fit is rejected before any part of it is placed.
-- **Sealed types:** `ShotResult` has a fixed set of outcomes, so the compiler reports any outcome that the `switch` in `ConsoleView` doesn't handle. Only a sunk ship's result says which ship it was.
-- **Dependency injection:** `Game` receives its board, shots and view from `Main` instead of creating them. Likewise, `ShotGenerator` receives its `Random`, so a fixed seed such as `new Random(42)` plays the same game every time.
-
-## Limitations
-
-- There is only one board, and the computer is the only player.
-- The ships are always placed in the same positions, which are set in `Main`.
